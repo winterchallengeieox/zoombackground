@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IEOx WinterChallenge Background Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #c08f12;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .required {
+            color: #c08f12;
+            margin-left: 3px;
+        }
+
+        .optional {
+            color: #95a5a6;
+            font-weight: 400;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: 'Golos Text', sans-serif;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        input[type="text"]::placeholder {
+            color: #bbb;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        .button-container {
+            margin-top: 30px;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Golos Text', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.3);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 60, 114, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .generate-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .preview-container {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .preview-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        #preview {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            display: none;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>IEOx WinterChallenge</h1>
+            <p>Generate your custom Zoom background</p>
+        </div>
+
+        <form id="backgroundForm">
+            <div class="form-group">
+                <label for="name">
+                    Name<span class="required">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    placeholder="Enter your name" 
+                    required
+                >
+                <div class="error" id="nameError">Name is required</div>
+            </div>
+
+            <div class="form-group">
+                <label for="team">
+                    Team Name<span class="optional">(optional)</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="team" 
+                    name="team" 
+                    placeholder="Enter your team name"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="country">
+                    Country<span class="optional">(optional)</span>
+                </label>
+                <select id="country" name="country">
+                    <option value="">Select a country</option>
+                    <option value="Afghanistan">Afghanistan</option>
+                    <option value="Albania">Albania</option>
+                    <option value="Algeria">Algeria</option>
+                    <option value="Argentina">Argentina</option>
+                    <option value="Australia">Australia</option>
+                    <option value="Austria">Austria</option>
+                    <option value="Bangladesh">Bangladesh</option>
+                    <option value="Belgium">Belgium</option>
+                    <option value="Brazil">Brazil</option>
+                    <option value="Bulgaria">Bulgaria</option>
+                    <option value="Canada">Canada</option>
+                    <option value="China">China</option>
+                    <option value="Colombia">Colombia</option>
+                    <option value="Croatia">Croatia</option>
+                    <option value="Czech Republic">Czech Republic</option>
+                    <option value="Denmark">Denmark</option>
+                    <option value="Egypt">Egypt</option>
+                    <option value="Finland">Finland</option>
+                    <option value="France">France</option>
+                    <option value="Germany">Germany</option>
+                    <option value="Greece">Greece</option>
+                    <option value="Hungary">Hungary</option>
+                    <option value="Iceland">Iceland</option>
+                    <option value="India">India</option>
+                    <option value="Indonesia">Indonesia</option>
+                    <option value="Iran">Iran</option>
+                    <option value="Ireland">Ireland</option>
+                    <option value="Israel">Israel</option>
+                    <option value="Italy">Italy</option>
+                    <option value="Japan">Japan</option>
+                    <option value="Kenya">Kenya</option>
+                    <option value="Malaysia">Malaysia</option>
+                    <option value="Mexico">Mexico</option>
+                    <option value="Netherlands">Netherlands</option>
+                    <option value="New Zealand">New Zealand</option>
+                    <option value="Nigeria">Nigeria</option>
+                    <option value="Norway">Norway</option>
+                    <option value="Pakistan">Pakistan</option>
+                    <option value="Philippines">Philippines</option>
+                    <option value="Poland">Poland</option>
+                    <option value="Portugal">Portugal</option>
+                    <option value="Romania">Romania</option>
+                    <option value="Russia">Russia</option>
+                    <option value="Saudi Arabia">Saudi Arabia</option>
+                    <option value="Singapore">Singapore</option>
+                    <option value="South Africa">South Africa</option>
+                    <option value="South Korea">South Korea</option>
+                    <option value="Spain">Spain</option>
+                    <option value="Sweden">Sweden</option>
+                    <option value="Switzerland">Switzerland</option>
+                    <option value="Thailand">Thailand</option>
+                    <option value="Turkey">Turkey</option>
+                    <option value="Ukraine">Ukraine</option>
+                    <option value="United Arab Emirates">United Arab Emirates</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="United States">United States</option>
+                    <option value="Vietnam">Vietnam</option>
+                </select>
+            </div>
+
+            <div class="button-container">
+                <button type="submit" class="generate-btn" id="generateBtn">
+                    Get Background
+                </button>
+            </div>
+        </form>
+
+        <div class="preview-container">
+            <div class="loading" id="loading">Generating your background...</div>
+            <div class="preview-label" id="previewLabel" style="display: none;">Preview:</div>
+            <canvas id="preview"></canvas>
+            <button type="button" id="downloadBtn" class="generate-btn" style="display: none; margin-top: 15px;">
+                Download Background
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Background image URL from Google Drive
+        // IMPORTANT: Replace YOUR_FILE_ID_HERE with your actual Google Drive FILE_ID
+        const DRIVE_FILE_ID = '1N4b0nvaXcfRA4rrzBw7X32ag0Vqn2f7b';
+        
+        // We'll try multiple URL formats for better compatibility
+        const DRIVE_URL_FORMATS = [
+            `https://drive.google.com/uc?export=download&id=${DRIVE_FILE_ID}`,
+            `https://drive.google.com/uc?id=${DRIVE_FILE_ID}&export=download`,
+            `https://lh3.googleusercontent.com/d/${DRIVE_FILE_ID}`,
+            `https://drive.google.com/thumbnail?id=${DRIVE_FILE_ID}&sz=w1920`
+        ];
+
+        const form = document.getElementById('backgroundForm');
+        const nameInput = document.getElementById('name');
+        const teamInput = document.getElementById('team');
+        const countrySelect = document.getElementById('country');
+        const generateBtn = document.getElementById('generateBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const canvas = document.getElementById('preview');
+        const ctx = canvas.getContext('2d');
+        const loading = document.getElementById('loading');
+        const previewLabel = document.getElementById('previewLabel');
+        const nameError = document.getElementById('nameError');
+
+        // Canvas dimensions for Zoom background (16:9 aspect ratio)
+        const CANVAS_WIDTH = 1920;
+        const CANVAS_HEIGHT = 1080;
+
+        canvas.width = CANVAS_WIDTH;
+        canvas.height = CANVAS_HEIGHT;
+
+        // Load Google Fonts
+        const golosFont = new FontFace('Golos Text', 'url(https://fonts.gstatic.com/s/golostext/v3/q5uXsoe9Lv5t7Meb31EcOR9UdVTNs822plVRRQ5cEr8zXcyx.woff2)');
+        const bebasFont = new FontFace('Bebas Neue', 'url(https://fonts.gstatic.com/s/bebasneue/v14/JTUSjIg69CK48gW7PXooxW5rygbi49c.woff2)');
+
+        Promise.all([golosFont.load(), bebasFont.load()]).then(() => {
+            document.fonts.add(golosFont);
+            document.fonts.add(bebasFont);
+        });
+
+        // Store current name for download
+        let currentName = '';
+
+        // Validate name input
+        nameInput.addEventListener('input', () => {
+            if (nameInput.value.trim()) {
+                nameError.style.display = 'none';
+            }
+        });
+
+        // Download button click handler
+        downloadBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            console.log('Download button clicked, currentName:', currentName);
+            if (currentName) {
+                downloadImage(currentName);
+            } else {
+                console.error('No name stored for download');
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = nameInput.value.trim();
+            const team = teamInput.value.trim();
+            const country = countrySelect.value;
+
+            // Validate name
+            if (!name) {
+                nameError.style.display = 'block';
+                nameInput.focus();
+                return;
+            }
+
+            nameError.style.display = 'none';
+            generateBtn.disabled = true;
+            generateBtn.textContent = 'Generating...';
+            loading.style.display = 'block';
+            canvas.style.display = 'none';
+            previewLabel.style.display = 'none';
+            document.getElementById('downloadBtn').style.display = 'none';
+
+            try {
+                await generateBackground(name, team, country);
+            } catch (error) {
+                console.error('Generation error:', error);
+                // Don't show alert if preview worked
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.textContent = 'Get Background';
+                loading.style.display = 'none';
+            }
+        });
+
+        async function generateBackground(name, team, country) {
+            let currentFormatIndex = 0;
+            
+            return new Promise((resolve, reject) => {
+                function tryLoadImage() {
+                    if (currentFormatIndex >= DRIVE_URL_FORMATS.length) {
+                        alert('Failed to load image from Google Drive.');
+                        reject(new Error('All URL formats failed'));
+                        return;
+                    }
+                    
+                    const img = new Image();
+                    // CRITICAL: Allow canvas to be downloaded
+                    img.crossOrigin = "anonymous"; 
+                    
+                    const currentUrl = DRIVE_URL_FORMATS[currentFormatIndex];
+                    
+                    img.onload = async () => {
+                        try {
+                            await document.fonts.ready;
+                            
+                            // Clear and Draw background
+                            ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+                            ctx.drawImage(img, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+                            // Setup Shadow Styles
+                            ctx.fillStyle = '#FFFFFF';
+                            ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+                            ctx.shadowBlur = 10;
+                            ctx.shadowOffsetX = 2;
+                            ctx.shadowOffsetY = 2;
+
+                            // 1. Draw Name (Golos Text)
+                            ctx.font = 'bold 70px "Golos Text", sans-serif';
+                            ctx.fillText(name.toUpperCase(), 80, 120);
+
+                            // 2. Draw Subtitle (Bebas Neue)
+                            ctx.font = '48px "Bebas Neue", sans-serif';
+                            ctx.shadowBlur = 8;
+
+                            let bottomText = '';
+                            if (team || country) {
+                                if (team && country) {
+                                    bottomText = `${team} • ${country}`;
+                                } else {
+                                    bottomText = team || country;
+                                }
+                            } else {
+                                // THE FALLBACK
+                                bottomText = "WINTERCHALLENGE PARTICIPANT";
+                            }
+                            
+                            ctx.fillText(bottomText, 80, 185);
+
+                            // Show UI
+                            canvas.style.display = 'block';
+                            previewLabel.style.display = 'block';
+                            downloadBtn.style.display = 'block';
+                            currentName = name;
+                            resolve();
+                        } catch (error) {
+                            reject(error);
+                        }
+                    };
+
+                    img.onerror = () => {
+                        currentFormatIndex++;
+                        tryLoadImage();
+                    };
+
+                    img.src = currentUrl;
+                }
+                tryLoadImage();
+            });
+        }
+
+        // Updated Download Function for better compatibility
+        function downloadImage(name) {
+            const dataUrl = canvas.toDataURL("image/png");
+            const link = document.createElement('a');
+            link.download = `IEOx_Winter_${name.replace(/\s+/g, '_')}.png`;
+            link.href = dataUrl;
+            link.click();
+        }
+    </script>
+</body>
+</html>
